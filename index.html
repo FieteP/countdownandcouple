@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Unser Kunstwerk</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Raleway:wght@400;700&display=swap');
+
+/* =========================
+   Farbpalette & Variablen
+   ========================= */
+:root{
+  --green-pastel: #a7d9a0;      /* A - pastellig */
+  --green-emerald: #4caf50;     /* B - kräftiger */
+  --green-dark: #2e7d32;        /* C - dunkel für Akzente */
+  --accent-line: #639e7a;       /* D - ergänzend */
+  --bg: #f5efe6;
+  --paper: rgba(255,255,255,0.9);
+  --muted-brown: #5c3a21;
+  --text: #333;
+}
+
+/* =========================
+   Grundlayout (Original preserved)
+   ========================= */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:'Raleway',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* =========================
+   Parallax + Animal-layers
+   ========================= */
+.parallax-layer{
+  position:fixed; top:-25%; left:0;
+  width:120vw; height:120vh;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  z-index:-4;
+  pointer-events:none;
+  transform:scale(1.3);
+  transition:transform .2s ease-out;
+  opacity:.36;
+}
+.layer1{ background-image: url('https://images.unsplash.com/photo-1513364776144-60967b0f800f'); }
+.layer2{ background-image: url('https://images.unsplash.com/photo-1529270295204-cdbd8992078f'); opacity:.30; }
+.layer3{ background-image: url('https://images.unsplash.com/photo-1506784983877-45594efa4cbe'); opacity:.22; }
+
+/* subtle watercolor animal silhouettes layer (left panda, right lion) */
+.animal-layer{
+  position:fixed; top:0; left:0;
+  width:100%; height:100%;
+  z-index:-3; pointer-events:none;
+  background-repeat:no-repeat;
+  background-position: left bottom, right top;
+  background-size: 30% auto, 28% auto;
+  opacity:0.08;
+  filter: saturate(0.6);
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='%238cbf9f'%3E%3Cpath d='M40 140c10-20 35-40 70-40s60 20 70 40v40H40v-40z'/%3E%3Ccircle cx='55' cy='80' r='18'/%3E%3Ccircle cx='145' cy='80' r='18'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='%234caf50'%3E%3Cpath d='M160 20c-10 5-25 8-40 8s-30-3-40-8C45 8 20 28 20 60s10 50 30 70 40 30 70 30 50-10 70-30 30-48 30-70-25-52-30-50z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* =========================
+   Section layout (kept)
+   ========================= */
+.section{
+  position:relative;
+  min-height:80vh;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; padding:40px; z-index:1;
+  text-shadow:1px 1px 2px rgba(255,255,255,0.7);
+}
+
+/* headings / quote (original look kept, with green-ish text subtle) */
+h1{ font-family:'Pacifico',cursive; font-size:4rem; margin-bottom:30px; color:var(--muted-brown); }
+h2{ font-family:'Pacifico',cursive; font-size:2.5rem; margin-bottom:-10px; color:var(--muted-brown); }
+
+.quote{
+  font-size:2rem; margin-bottom:-10px; font-style:italic;
+  color:#4b5a46; text-shadow:2px 2px 5px rgba(255,255,255,0.9);
+  max-width:80%; line-height:1.4; transition:opacity .5s ease;
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,248,0.85));
+  padding:18px 26px; border-radius:18px;
+  box-shadow: 0 8px 18px rgba(140,191,159,0.12);
+  border:1px solid rgba(76,175,80,0.06);
+}
+
+/* =========================
+   Countdown boxes (green glow subtle)
+   ========================= */
+#countdown{ display:flex; gap:40px; flex-wrap:wrap; justify-content:center; }
+.box{
+  background: rgba(255,255,255,0.78);
+  padding:40px 50px; border-radius:25px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.16), 0 0 18px rgba(76,175,80,0.06);
+  font-size:1.6rem; font-weight:bold;
+  border: 1px solid rgba(140,191,159,0.06);
+}
+
+/* =========================
+   Events / Polaroid styling (kept but slightly larger)
+   ========================= */
+.events{ width:90%; max-width:1000px; display:flex; flex-wrap:wrap; justify-content:center; }
+.event{
+  margin:25px; 
+  width:280px; 
+  background: rgba(255,255,255,0.92);
+  border-radius:20px; 
+  cursor:pointer; 
+
+  /* leicht schräg */
+  transform: rotate(-2deg) translateZ(0);
+
+  /* GPU + Rendering Optimierung */
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  transition: transform .28s ease, box-shadow .28s ease;
+  position:relative; 
+  font-size:1.28rem; 
+  padding:22px; 
+  font-family:'Pacifico',cursive;
+}
+
+.event:hover{
+  transform: rotate(0deg) scale(1.08) translateZ(0);
+  box-shadow:0 14px 40px rgba(0,0,0,0.34), 0 0 22px rgba(140,191,159,0.08);
+}
+.progress{ width:100%; background:#f0f0f0; border-radius:12px; margin-top:10px; overflow:hidden; }
+.progress-bar{ height:18px; background: linear-gradient(90deg, var(--green-pastel), var(--green-emerald)); border-radius:12px; transition: width .4s ease; }
+
+/* =========================
+   Upload box (improved but same functionality)
+   ========================= */
+#uploadBox{
+  margin-top:50px; background:rgba(255,255,255,0.94); padding:36px; border-radius:20px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.22); font-size:1.3rem; font-family:'Pacifico',cursive;
+  display:flex; flex-direction:column; align-items:center;
+  border: 1px solid rgba(140,191,159,0.07);
+}
+#dropZone{
+  width:340px; height:170px; border:3px dashed rgba(140,191,159,0.9); border-radius:18px;
+  display:flex; align-items:center; justify-content:center; font-size:1.15rem; color:var(--green-dark);
+  margin-bottom:14px; background:#fffaf4; cursor:pointer;
+  transition: background .22s ease, transform .16s ease, box-shadow .16s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+}
+#dropZone.dragover{ background:#f7fff7; transform:scale(1.02); box-shadow:0 10px 26px rgba(140,191,159,0.08); }
+
+/* =========================
+   Polaroid gallery (kept look + slightly bigger)
+   ========================= */
+#gallery{ display:flex; flex-wrap:wrap; justify-content:center; gap:22px; margin-top:26px; }
+.polaroid {
+  width: 200px;
+  background: white;
+  padding: 12px 12px 30px 12px;
+  border-radius: 14px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;  /* <-- ADD THIS LINE */
+
+  /* GPU + Rendering Optimierung */
+  transform: rotate(-1deg) translateZ(0);
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  box-shadow:0 8px 24px rgba(0,0,0,0.28); 
+  position:relative; 
+  cursor:pointer;
+  transition: transform .28s, box-shadow .28s; 
+  text-align:center;
+}
+
+.polaroid img {
+  width: 100%;
+  height: auto;          /* keeps natural aspect ratio */
+  max-height: 300px;     /* optional: limit very tall images */
+  border-radius: 10px;
+  display: block;
+  object-fit: cover;     /* crops slightly if needed to fill container */
+}
+
+.polaroid:hover{
+  transform:scale(1.08) rotate(0deg) translateZ(0);
+  box-shadow:0 14px 36px rgba(0,0,0,0.36), 0 0 20px rgba(140,191,159,0.08);
+}
+.polaroid .meta{ margin-top:8px; font-size:.9rem; color:#666; }
+
+/* buttons on polaroids */
+.polaroid button{
+  margin-top:6px; padding:6px 10px; border-radius:10px; border:none;
+  background: linear-gradient(90deg,var(--green-pastel),var(--green-emerald));
+  color:white; cursor:pointer; font-size:.88rem;
+  box-shadow: 0 6px 12px rgba(76,175,80,0.12);
+}
+
+/* Modal image styling (smaller view) */
+#megaContent img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+  object-fit: contain;
+  display: block;
+}
+
+/* =========================
+   Modal (centered, not shown on load)
+   ========================= */
+.modal{ display:none; position:fixed; z-index:999; inset:0; background-color:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; }
+.modal-content{overflow: hidden; background:#fffaf0; padding:12px; border-radius:20px; width:auto; max-width:500px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,0.36); font-size:1.2rem; font-family:'Pacifico',cursive; position:relative; border:1px solid rgba(140,191,159,0.12); }
+
+#resetGallery{
+  margin-top:20px;
+  padding:10px 18px;
+  border-radius:12px;
+  border:none;
+  background: linear-gradient(90deg,#e74c3c,#c0392b); /* rot-gradient */
+  color:white;
+  cursor:pointer;
+  font-size:1rem;
+  font-weight:bold;
+  box-shadow: 0 6px 14px rgba(231,76,60,0.4);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+#resetGallery:hover{
+  transform: scale(1.08);
+  box-shadow: 0 10px 28px rgba(231,76,60,0.6);
+  filter: brightness(1.1);
+}
+
+/* =========================
+   STAR LAYER CSS (updated: larger stars + twinkle fade)
+   ========================= */
+#starLayer{
+  position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:99999; overflow:hidden;
+}
+.star{
+  position:absolute;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-radius:50%;
+  opacity:0;
+  filter: drop-shadow(0 0 6px rgba(255,255,255,0.9));
+  animation: starRise linear forwards;
+  transform-origin: center;
+}
+/* green stars get soft green shadow */
+.star.green{
+  background: var(--green-emerald);
+  filter: drop-shadow(0 0 8px rgba(76,175,80,0.7));
+}
+
+/* twinkle + rise: opacity fade in -> slight scale -> move up -> fade out (smooth) */
+@keyframes starRise{
+  0% { transform: translateY(40px) scale(0.6); opacity: 0; }
+  10% { opacity: 0.9; transform: translateY(10px) scale(1); }
+  60% { opacity: 0.7; transform: translateY(-80px) scale(1.05); }
+  100% { transform: translateY(-220px) scale(1.1); opacity: 0; }
+}
+
+/* twinkle subtle (changing brightness) */
+@keyframes twinkle {
+  0% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0.6; transform: scale(1); }
+}
+
+/* responsive */
+/* =========================
+   Mobile Optimierungen
+   ========================= */
+@media (max-width:600px){
+  section {
+    margin-bottom: -80px;
+  }
+  /* Quotes kleiner + eigener Bereich */
+  #quoteDisplay {
+    font-size: 1.5rem;
+    padding: 5 16px;
+    min-height: 60px;
+    max-height: 210px;
+    max-width: 80vw;
+    line-height: 1.2;
+    margin-bottom: 5px;
+  }
+
+  /* H1 kleiner */
+  h1 {
+    font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+
+  /* Countdown 2x2 Grid */
+  #countdown {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+  #countdown .box {
+    padding: 24px 20px;
+    font-size: 1.2rem;
+  }
+
+  /* Timeline Events gestapelt */
+  .events {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 0px;   /* kleiner Seitenabstand */
+  }
+
+  .event {
+    width: 100%;           /* nicht volle Breite -> schöner Rand */
+    margin: 0 auto;       /* zentriert */
+    padding: 12px 16px;   /* flacher */
+    font-size: 0.95rem;   /* etwas kleiner */
+    border-radius: 18px;  /* minimal dezenter */
+  }
+
+  .event .date {
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+  }
+}
+
+  /* Galerie-Polaroids: 2 nebeneinander, vertikale Bilder beachten */
+  #gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .polaroid {
+    width: 100%;          /* volle Breite der Grid-Zelle */
+    max-width: none;
+    margin: 0 auto;
+  }
+  .polaroid img {
+    width: 100%;
+    height: auto;         /* natürliches Verhältnis behalten */
+    object-fit: cover;    /* falls sehr hohe Bilder */
+  }
+
+  /* Modal-Breite begrenzen, immer Rand einhalten */
+  .modal-content {
+    max-width: 92vw;       /* maximal 90% des Bildschirmes */
+    width: fit-content;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    hyphens: auto;
+    margin: 0 auto;         /* zentriert */
+  }
+
+
+</style>
+</head>
+<body>
+
+<!-- Star Layer -->
+<div id="starLayer" aria-hidden="true"></div>
+
+<!-- Parallax & animal layers-->
+<div class="parallax-layer layer1"></div>
+<div class="parallax-layer layer2"></div>
+<div class="parallax-layer layer3"></div>
+<div class="animal-layer" aria-hidden="true"></div>
+
+<!-- Content -->
+<section class="section">
+  <div class="quote" id="quoteDisplay">Ja mein Schatz, ich habe dich noch lieb! ❤️</div>
+  <h1>Countdown bis zu deinem besonderen Tag</h1>
+  <div id="countdown">
+    <div class="box"><span id="days">0</span><div>Tage</div></div>
+    <div class="box"><span id="hours">0</span><div>Stunden</div></div>
+    <div class="box"><span id="minutes">0</span><div>Minuten</div></div>
+    <div class="box"><span id="seconds">0</span><div>Sekunden</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Zeitleiste</h2>
+  <div class="events" id="eventContainer"></div>
+</section>
+
+<section class="section">
+  <h2>Erinnerungszone</h2>
+  <div id="uploadBox">
+    <div id="dropZone" tabindex="0">Ziehe dein Erinnerungsfoto hierher oder klicke zum Auswählen</div>
+    <div id="gallery"></div>
+    <button id="resetGallery">Galerie zurücksetzen</button>
+  </div>
+</section>
+
+<!-- Modal -->
+<div id="megaModal" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <div id="megaContent"></div>
+  </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div id="resetModal" class="modal" aria-hidden="true">
+  <div class="modal-content" style="max-width:400px; background: #fff5f5; border: 1px solid rgba(231,76,60,0.2);">
+    <h3 style="margin-top:0; margin-bottom:-10px; color:#c0392b;">⚠️ Galerie zurücksetzen?</h3>
+    <p style="font-size:1rem; color:#555;">Wenn du bestätigst, werden alle Fotos unwiderruflich gelöscht.</p>
+    <div style="display:flex; justify-content:center; gap:14px; margin-top:20px;">
+      <button id="cancelReset" style="padding:8px 14px; border:none; border-radius:10px; background:#ccc; color:#333; cursor:pointer;">Abbrechen</button>
+      <button id="confirmReset" style="padding:8px 14px; border:none; border-radius:10px; background:linear-gradient(90deg,#e74c3c,#c0392b); color:white; cursor:pointer;">Bestätigen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   Sprüche rotieren
+   ========================= */
+const quotes = [
+  "Du bist stärker, als du denkst - in allen Hinsichten 😘",
+  "Bleib bitte immer neugierig und entdecke die Welt 🗺️",
+  "Glaube an dich, du kannst alles erreichen 😘",
+  "Lächle einfach mal so, das tut dir gut 😄",
+  "Auch kleine Schritte führen zu großen Erfolgen, also sei nicht traurig wenn es mal nicht gleich so klappt wie gewollt 😘",
+  "Egal was dir passiert – mach das Beste daraus!",
+  "Vertraue auf dich selbst und deine Fähigkeiten, so wie ich es tuhe - jeden Tag 😘",
+  "Ich freue mich schon auf soooo viele tolle Erlebnisse mit dir mein Schatz ❤️",
+  "Trau dich - was auch immer das sein mag. Du schaffst das! 😘",
+  "Du weißt gar nicht was für eine tolle Austrahlung du hast 😘",
+  "Ja mein Schatz, ich habe dich noch lieb! ❤️",
+  "Danke dass es dich gibt!",
+  "Ich bin soooo froh dich zu haben 😄",
+  "Ich kann mir keine Welt ohne dich in ihr vorstellen - und das möchte ich auch gar nicht erst versuchen 😁",
+  "Du bist soooo toll mein Schatz!",
+  "Mmmmmmwuahhhhhh 😘❤️",
+  "Ich hatte SOLCH ein Glück dich zu treffen 😁",
+  "Ich hab einfach im Jackpot gewonnen mit dir 🥳",
+  "Wie hab ich dich nur verdient 😅",
+  "Ich freu mich schon auf alles, was wir noch zusammen erleben werden 😄",
+  "Ich liebe einfach alles an dir, ehrlich 😘",
+  "Kannst du mich jetzt bitte endlich mal wieder beißen??? 😁",
+  "Du kannst mir gerne mal schnell ein Bild schicken, ich würde mich soooo freuen 😘"
+];
+let currentQuote = Math.floor(Math.random() * quotes.length);
+const quoteDisplay = document.getElementById('quoteDisplay');
+
+function rotateQuotes(){
+  currentQuote = Math.floor(Math.random() * quotes.length);
+  quoteDisplay.style.opacity = 0;
+  setTimeout(()=>{
+    quoteDisplay.textContent = quotes[currentQuote];
+    quoteDisplay.style.opacity = 1;
+  },500);
+}
+setInterval(rotateQuotes, 10000);
+
+/* =========================
+   Countdown
+   ========================= */
+const target = new Date("2027-06-17T00:00:00").getTime();
+function updateCountdown(){
+  const now = Date.now();
+  const diff = target - now;
+  const days = Math.max(0, Math.floor(diff / (1000*60*60*24)));
+  const hours = Math.max(0, Math.floor((diff/(1000*60*60))%24)) + 1;
+  const minutes = Math.max(0, Math.floor((diff/(1000*60))%60));
+  const seconds = Math.max(0, Math.floor((diff/1000)%60));
+  document.getElementById('days').textContent = days;
+  document.getElementById('hours').textContent = hours;
+  document.getElementById('minutes').textContent = minutes;
+  document.getElementById('seconds').textContent = seconds;
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+/* =========================
+   Events
+   ========================= */
+const events = [
+  {name: "🎂 Jasmins Geburtstag", month: 6, day: 17},
+  {name: "🎉 Fietes Geburtstag", month: 10, day: 25},
+  {name: "🎄 Weihnachten", month: 12, day: 24},
+  {name: "✨ Silvester", month: 12, day: 31},
+  {name: "💞 Jahrestag", month: 11, day: 8},
+  {name: "💘 Valentinstag", month: 2, day: 14}
+];
+function loadEvents(){
+  const today=new Date();
+  const container=document.getElementById('eventContainer');
+  container.innerHTML='';
+  const upcoming=events.map(ev=>{
+    let year=today.getFullYear();
+    let evDate=new Date(year,ev.month-1,ev.day);
+    if(evDate<today) evDate=new Date(year+1,ev.month-1,ev.day);
+    return {...ev,evDate};
+  }).sort((a,b)=>a.evDate-b.evDate);
+
+  upcoming.forEach(ev=>{
+    const diff=ev.evDate - today;
+    const daysLeft=Math.ceil(diff/(1000*60*60*24));
+    const yearStart=new Date(ev.evDate.getFullYear(),0,1);
+    const totalYearDistance=ev.evDate - yearStart;
+    const progress=Math.max(0, Math.min(100, 100 - (diff/totalYearDistance*100)));
+
+    const div=document.createElement('div');
+    div.className='event';
+    div.onclick=()=> showMegaTime(ev.evDate, ev.name);
+    div.innerHTML = `<strong>${ev.name} – ${ev.evDate.toLocaleDateString()}</strong><br><em>${daysLeft} Tage verbleibend</em><div class="progress"><div class="progress-bar" style="width:${progress}%;"></div></div>`;
+    container.appendChild(div);
+  });
+}
+loadEvents();
+
+/* =========================
+   Photo Upload & Gallery
+   ========================= */
+const dropZone = document.getElementById('dropZone');
+const gallery = document.getElementById('gallery');
+const resetBtn = document.getElementById('resetGallery');
+let uploadedPhotos = JSON.parse(localStorage.getItem('photos') || '[]');
+
+function renderGallery() {
+  // Sort photos by date descending (newest first)
+  uploadedPhotos.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  gallery.innerHTML = '';
+  uploadedPhotos.forEach((photo, index) => {
+    if (!photo.img) return; // Safety: skip if no image
+    const div = document.createElement('div');
+    div.className = 'polaroid';
+    div.innerHTML = `
+      <img src='${photo.img}' alt='Foto'>
+      <div class="meta">${new Date(photo.date).toLocaleString()}</div>
+    `;
+    const imgEl = div.querySelector('img');
+    if (photo.img) {
+      imgEl.onclick = () => openModal(photo.img, index); // only if image exists
+    }
+    gallery.appendChild(div);
+  });
+
+  localStorage.setItem('photos', JSON.stringify(uploadedPhotos));
+  checkUploadDate();
+}
+
+function downloadPhoto(index){
+  const link = document.createElement('a');
+  link.href = uploadedPhotos[index].img;
+  link.download = `Foto_${index+1}.png`;
+  link.click();
+}
+function deletePhoto(index){
+  uploadedPhotos.splice(index,1);
+  renderGallery();
+}
+
+const resetModal = document.getElementById('resetModal');
+const cancelReset = document.getElementById('cancelReset');
+const confirmReset = document.getElementById('confirmReset');
+
+resetBtn.onclick = () => {
+  resetModal.style.display = 'flex'; // Modal öffnen
+};
+
+// Abbrechen
+cancelReset.onclick = () => {
+  resetModal.style.display = 'none';
+};
+
+// Bestätigen
+confirmReset.onclick = () => {
+  uploadedPhotos = [];
+  renderGallery();
+  resetModal.style.display = 'none';
+};
+
+// Modal schließen, wenn man außerhalb klickt
+window.addEventListener('click', (e) => {
+  if(e.target === resetModal){
+    resetModal.style.display = 'none';
+  }
+});
+
+['dragenter','dragover'].forEach(event => {
+  dropZone.addEventListener(event, e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+});
+['dragleave','drop'].forEach(event => {
+  dropZone.addEventListener(event, e => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+});
+dropZone.addEventListener('drop', e => {
+  const files = Array.from(e.dataTransfer.files);
+  handleFiles(files);
+});
+dropZone.addEventListener('click', ()=> {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.multiple = true;
+  input.onchange = (ev) => handleFiles(Array.from(ev.target.files));
+  input.click();
+});
+function handleFiles(files){
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = () => {
+      if(!reader.result) return; // Safety
+      uploadedPhotos.push({ img: reader.result, date: new Date() });
+      renderGallery();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* =========================
+   Modal (kein leeres Öffnen)
+   ========================= */
+const modal = document.getElementById('megaModal');
+const megaContent = document.getElementById('megaContent');
+window.addEventListener('click', e => { if(e.target===modal) modal.style.display='none'; });
+
+function openModal(src, index) {
+  if (!src) return;
+
+  megaContent.innerHTML = `
+    <img src='${src}' alt='Foto'>
+    <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
+      <button onclick="downloadPhoto(${index})" style="padding:6px 10px; border-radius:10px; border:none; background: linear-gradient(90deg,var(--green-pastel),var(--green-emerald)); color:white; cursor:pointer; font-size:.88rem;">Herunterladen</button>
+      <button onclick="deletePhoto(${index}); megaContent.innerHTML=''; megaModal.style.display='none';" style="padding:6px 10px; border-radius:10px; border:none; background: linear-gradient(90deg,#ff5c5c,#ff1c1c); color:white; cursor:pointer; font-size:.88rem;">Löschen</button>
+    </div>
+  `;
+  megaModal.style.display = 'flex';
+}
+
+/* =========================
+   showMegaTime: nur nicht-null Einheiten
+   ========================= */
+function showMegaTime(targetDate, name){
+  if(!targetDate || !name) return; // <-- KEIN Modal öffnen, wenn Daten fehlen
+  const now = new Date();
+  let diff = (targetDate - now) / 1000;
+  if(diff <= 0) return; // <-- kein Modal für vergangene Events
+  const years = Math.floor(diff/(60*60*24*365)); diff -= years*365*24*60*60;
+  const months = Math.floor(diff/(60*60*24*30)); diff -= months*30*24*60*60;
+  const weeks = Math.floor(diff/(60*60*24*7)); diff -= weeks*7*24*60*60;
+  const days = Math.floor(diff/(60*60*24)); diff -= days*24*60*60;
+  const hours = Math.floor(diff/(60*60)); diff -= hours*60*60;
+  const minutes = Math.floor(diff/60);
+  const seconds = Math.floor(diff%60);
+  let parts = [];
+  if(years) parts.push(`${years} Jahre`);
+  if(months) parts.push(`${months} Monate`);
+  if(weeks) parts.push(`${weeks} Wochen`);
+  if(days) parts.push(`${days} Tage`);
+  if(hours) parts.push(`${hours} Std`);
+  if(minutes) parts.push(`${minutes} Min`);
+  if(seconds) parts.push(`${seconds} Sek`);
+  megaContent.innerHTML = `<h2 style="margin-top:0;">${name}</h2><p style="font-size:1.05rem;">${parts.length ? parts.join(', ') : 'Jetzt!'}</p>`;
+  modal.style.display = 'flex';
+}
+
+/* =========================
+   Upload-Reminder
+   ========================= */
+function checkUploadDate(){
+  if(uploadedPhotos.length==0) return;
+  const last = new Date(uploadedPhotos[uploadedPhotos.length-1].date);
+  const now = new Date();
+  const diffMonths = (now.getFullYear()-last.getFullYear())*12 + (now.getMonth()-last.getMonth());
+  if(diffMonths>=1){
+    alert("💖 Zeit für ein neues Erinnerungsfoto!");
+  }
+}
+
+/* =========================
+   Parallax Scroll
+   ========================= */
+window.addEventListener('scroll', ()=> {
+  const sc = window.scrollY;
+  document.querySelector('.layer1').style.transform = `translateY(${sc*0.18}px) scale(1.33)`;
+  document.querySelector('.layer2').style.transform = `translateY(${sc*0.36}px) scale(1.33)`;
+  document.querySelector('.layer3').style.transform = `translateY(${sc*0.54}px) scale(1.33)`;
+});
+
+/* =========================
+   STAR SYSTEM
+   ========================= */
+const starLayer = document.getElementById('starLayer');
+function spawnStar(){
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = 4 + Math.random()*6;
+  s.style.width = size + 'px';
+  s.style.height = size + 'px';
+  s.style.borderRadius = (size/2) + 'px';
+  s.style.top = (Math.random() * window.innerHeight) + 'px';
+  s.style.left = (Math.random() * window.innerWidth) + 'px';
+
+  if(Math.random() < 0.6){
+    s.classList.add('green');
+    s.style.background = `rgba(76,175,80,0.95)`;
+    s.style.filter = `drop-shadow(0 0 ${6 + Math.random()*6}px rgba(76,175,80,0.7))`;
+  } else {
+    s.style.background = 'rgba(255,255,255,0.9)';
+    s.style.filter = `drop-shadow(0 0 ${4 + Math.random()*4}px rgba(255,255,255,0.8))`;
+  }
+
+  const dur = 3.2 + Math.random()*3.2;
+  s.style.animationDuration = dur + 's';
+  s.style.animationName = 'starRise';
+  starLayer.appendChild(s);
+
+  const twinkleInterval = setInterval(()=>{
+    s.style.opacity = 0.6 + Math.random() * 0.4;
+    s.style.transform = `translateY(${ - (Math.random()*40 + 10) }px) scale(${1 + Math.random()*0.12})`;
+  }, 500 + Math.random()*800);
+
+  setTimeout(()=>{
+    clearInterval(twinkleInterval);
+    if(s && s.remove) s.remove();
+  }, dur * 1000 + 200);
+}
+setInterval(spawnStar, 500);
+
+/* =========================
+   Init Gallery
+   ========================= */
+renderGallery();
+
+/* =========================
+   Alle Modals beim Laden schließen (kein leeres Fenster)
+   ========================= */
+window.addEventListener('DOMContentLoaded', () => {
+  // Alle modals schließen
+  document.querySelectorAll('.modal').forEach(modal => {
+    modal.style.display = 'none';
+  });
+
+  // Modal-Inhalt leeren
+  const megaContent = document.getElementById('megaContent');
+  if (megaContent) megaContent.innerHTML = '';
+
+  console.log("Alle Modals wurden beim Laden geschlossen.");
+});
+
+</script>
+</body>
+</html>
